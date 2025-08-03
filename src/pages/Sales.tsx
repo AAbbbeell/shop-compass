@@ -231,7 +231,7 @@ const Sales = () => {
     <div className="min-h-screen bg-background">
       <header className="border-b">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-4">
+          <div className=" items-center space-x-4">
             <Link to="/">
               <Button variant="ghost" size="sm">
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -239,7 +239,6 @@ const Sales = () => {
               </Button>
             </Link>
             <div className="flex items-center space-x-2">
-              <DollarSign className="h-6 w-6" />
               <h1 className="text-xl font-bold">Sales Management</h1>
             </div>
           </div>
