@@ -67,7 +67,9 @@ const Index = () => {
               <CardDescription>Record and track sales</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full">Record Sale</Button>
+              <Link to="/sales">
+                <Button className="w-full">Record Sale</Button>
+              </Link>
             </CardContent>
           </Card>
 
