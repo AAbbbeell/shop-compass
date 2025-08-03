@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
@@ -55,7 +55,9 @@ const Index = () => {
               <CardDescription>Manage your inventory</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full">View Products</Button>
+              <Link to="/inventory">
+                <Button className="w-full">View Products</Button>
+              </Link>
             </CardContent>
           </Card>
 
