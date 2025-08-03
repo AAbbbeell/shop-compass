@@ -470,3 +470,5 @@ const Sales = () => {
 };
 
 export default Sales;
+
+// DAY1
