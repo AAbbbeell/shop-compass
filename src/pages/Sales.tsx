@@ -478,3 +478,4 @@ export default Sales;
 // DAY6
 // DAY7
 // DAY1
+// DAY2
