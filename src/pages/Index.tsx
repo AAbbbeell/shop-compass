@@ -79,7 +79,9 @@ const Index = () => {
               <CardDescription>View reports and analytics</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full">View Dashboard</Button>
+              <Link to="/dashboard">
+                <Button className="w-full">View Dashboard</Button>
+              </Link>
             </CardContent>
           </Card>
         </div>
