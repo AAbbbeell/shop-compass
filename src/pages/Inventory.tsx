@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2, ArrowLeft, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,7 @@ export default function Inventory() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("name");
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -161,19 +163,53 @@ export default function Inventory() {
     setIsDialogOpen(true);
   };
 
+  const sortProducts = (productsToSort: Product[], sortField: string) => {
+    return [...productsToSort].sort((a, b) => {
+      switch (sortField) {
+        case "name":
+          return a.name.localeCompare(b.name);
+        case "price":
+          return (a.price || 0) - (b.price || 0);
+        case "quantity":
+          return a.quantity - b.quantity;
+        case "sku":
+          return (a.sku || "").localeCompare(b.sku || "");
+        case "category":
+          return (a.category || "").localeCompare(b.category || "");
+        case "created_at":
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        default:
+          return 0;
+      }
+    });
+  };
+
+  const applyFiltersAndSort = () => {
+    let filtered = products;
+    
+    if (searchTerm.trim()) {
+      filtered = products.filter(product =>
+        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    const sorted = sortProducts(filtered, sortBy);
+    setFilteredProducts(sorted);
+  };
+
+  useEffect(() => {
+    applyFiltersAndSort();
+  }, [products, searchTerm, sortBy]);
+
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-    if (!term.trim()) {
-      setFilteredProducts(products);
-    } else {
-      const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(term.toLowerCase()) ||
-        product.sku?.toLowerCase().includes(term.toLowerCase()) ||
-        product.category?.toLowerCase().includes(term.toLowerCase()) ||
-        product.description?.toLowerCase().includes(term.toLowerCase())
-      );
-      setFilteredProducts(filtered);
-    }
+  };
+
+  const handleSort = (value: string) => {
+    setSortBy(value);
   };
 
   if (loading) {
@@ -337,6 +373,19 @@ export default function Inventory() {
                 className="pl-10"
               />
             </div>
+            <Select value={sortBy} onValueChange={handleSort}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Sort by..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="price">Price</SelectItem>
+                <SelectItem value="quantity">Quantity</SelectItem>
+                <SelectItem value="sku">SKU</SelectItem>
+                <SelectItem value="category">Category</SelectItem>
+                <SelectItem value="created_at">Date Added</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>
