@@ -213,26 +213,163 @@ const Sales = () => {
   };
 
   const handleIssueInvoice = (sale: Sale) => {
-    const invoiceContent = `
-INVOICE
-
-Date: ${format(new Date(sale.sale_date), "MMM dd, yyyy")}
-Invoice #: INV-${sale.id.slice(0, 8).toUpperCase()}
-
-Product: ${sale.products.name}
-SKU: ${sale.products.sku || 'N/A'}
-Quantity: ${sale.quantity_sold}
-Unit Price: $${sale.unit_price.toFixed(2)}
-Total Amount: $${sale.total_amount.toFixed(2)}
-
-Notes: ${sale.notes || 'None'}
+    const invoiceHtml = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #INV-${sale.id.slice(0, 8).toUpperCase()}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .invoice-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .invoice-title {
+            color: #007bff;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .info-section h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .details-table th,
+        .details-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .details-table th {
+            background-color: #f8f9fa;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .total-section {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 14px;
+        }
+        .notes {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="header">
+            <h1 class="invoice-title">INVOICE</h1>
+            <p>Invoice #: INV-${sale.id.slice(0, 8).toUpperCase()}</p>
+        </div>
+        
+        <div class="invoice-info">
+            <div class="info-section">
+                <h3>Invoice Date</h3>
+                <p>${format(new Date(sale.sale_date), "MMMM dd, yyyy")}</p>
+                <p>${format(new Date(sale.sale_date), "HH:mm")}</p>
+            </div>
+            <div class="info-section">
+                <h3>Transaction ID</h3>
+                <p>${sale.id.slice(0, 13).toUpperCase()}</p>
+            </div>
+        </div>
+        
+        <table class="details-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>${sale.products.name}</strong></td>
+                    <td>${sale.products.sku || 'N/A'}</td>
+                    <td>${sale.quantity_sold}</td>
+                    <td>$${sale.unit_price.toFixed(2)}</td>
+                    <td><strong>$${sale.total_amount.toFixed(2)}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="total-section">
+            <div class="total-amount">
+                Total Amount: $${sale.total_amount.toFixed(2)}
+            </div>
+        </div>
+        
+        ${sale.notes ? `
+        <div class="notes">
+            <h3 style="color: #007bff; margin-bottom: 10px;">Notes</h3>
+            <p>${sale.notes}</p>
+        </div>
+        ` : ''}
+        
+        <div class="footer">
+            <p>Thank you for your business!</p>
+            <p>This invoice was generated on ${format(new Date(), "MMMM dd, yyyy 'at' HH:mm")}</p>
+        </div>
+    </div>
+</body>
+</html>
     `.trim();
 
-    const blob = new Blob([invoiceContent], { type: 'text/plain' });
+    const blob = new Blob([invoiceHtml], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `invoice-${sale.id.slice(0, 8)}.txt`;
+    a.download = `invoice-${sale.id.slice(0, 8)}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -240,7 +377,7 @@ Notes: ${sale.notes || 'None'}
 
     toast({
       title: "Success",
-      description: "Invoice generated and downloaded",
+      description: "Email-formatted invoice generated and downloaded",
     });
   };
 
