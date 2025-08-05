@@ -8,10 +8,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Plus, DollarSign, TrendingUp, Package, FileText } from "lucide-react";
+import { Loader2, ArrowLeft, Plus, DollarSign, TrendingUp, Package, FileText, Download, Eye } from "lucide-react";
 import { format } from "date-fns";
 
 interface Product {
@@ -52,6 +53,19 @@ const Sales = () => {
     quantity_sold: "",
     unit_price: "",
     notes: ""
+  });
+
+  // Invoice editor states
+  const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
+  const [invoiceData, setInvoiceData] = useState({
+    invoiceNumber: "",
+    companyName: "Your Company",
+    companyAddress: "123 Business St, City, State 12345",
+    companyEmail: "contact@yourcompany.com",
+    customerName: "",
+    customerEmail: "",
+    notes: "",
+    thankYouMessage: "Thank you for your business!"
   });
 
   useEffect(() => {
@@ -213,13 +227,28 @@ const Sales = () => {
   };
 
   const handleIssueInvoice = (sale: Sale) => {
-    const invoiceHtml = `
+    // Initialize invoice data with sale information
+    setInvoiceData({
+      invoiceNumber: `INV-${sale.id.slice(0, 8).toUpperCase()}`,
+      companyName: "Your Company",
+      companyAddress: "123 Business St, City, State 12345",
+      companyEmail: "contact@yourcompany.com",
+      customerName: "",
+      customerEmail: "",
+      notes: sale.notes || "",
+      thankYouMessage: "Thank you for your business!"
+    });
+    setSelectedSale(sale);
+  };
+
+  const generateInvoiceHtml = (sale: Sale, invoiceData: any) => {
+    return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice #INV-${sale.id.slice(0, 8).toUpperCase()}</title>
+    <title>Invoice #${invoiceData.invoiceNumber}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -247,6 +276,14 @@ const Sales = () => {
             font-size: 28px;
             font-weight: bold;
             margin: 0;
+        }
+        .company-info {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .company-info h2 {
+            color: #007bff;
+            margin-bottom: 5px;
         }
         .invoice-info {
             display: flex;
@@ -305,9 +342,15 @@ const Sales = () => {
 </head>
 <body>
     <div class="invoice-container">
+        <div class="company-info">
+            <h2>${invoiceData.companyName}</h2>
+            <p>${invoiceData.companyAddress}</p>
+            <p>Email: ${invoiceData.companyEmail}</p>
+        </div>
+        
         <div class="header">
             <h1 class="invoice-title">INVOICE</h1>
-            <p>Invoice #: INV-${sale.id.slice(0, 8).toUpperCase()}</p>
+            <p>Invoice #: ${invoiceData.invoiceNumber}</p>
         </div>
         
         <div class="invoice-info">
@@ -317,8 +360,10 @@ const Sales = () => {
                 <p>${format(new Date(sale.sale_date), "HH:mm")}</p>
             </div>
             <div class="info-section">
-                <h3>Transaction ID</h3>
-                <p>${sale.id.slice(0, 13).toUpperCase()}</p>
+                <h3>Bill To</h3>
+                ${invoiceData.customerName ? `<p><strong>${invoiceData.customerName}</strong></p>` : ''}
+                ${invoiceData.customerEmail ? `<p>${invoiceData.customerEmail}</p>` : ''}
+                <p>Transaction ID: ${sale.id.slice(0, 13).toUpperCase()}</p>
             </div>
         </div>
         
@@ -349,27 +394,32 @@ const Sales = () => {
             </div>
         </div>
         
-        ${sale.notes ? `
+        ${invoiceData.notes ? `
         <div class="notes">
             <h3 style="color: #007bff; margin-bottom: 10px;">Notes</h3>
-            <p>${sale.notes}</p>
+            <p>${invoiceData.notes}</p>
         </div>
         ` : ''}
         
         <div class="footer">
-            <p>Thank you for your business!</p>
+            <p>${invoiceData.thankYouMessage}</p>
             <p>This invoice was generated on ${format(new Date(), "MMMM dd, yyyy 'at' HH:mm")}</p>
         </div>
     </div>
 </body>
 </html>
     `.trim();
+  };
 
+  const downloadInvoice = () => {
+    if (!selectedSale) return;
+    
+    const invoiceHtml = generateInvoiceHtml(selectedSale, invoiceData);
     const blob = new Blob([invoiceHtml], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `invoice-${sale.id.slice(0, 8)}.html`;
+    a.download = `invoice-${invoiceData.invoiceNumber.replace('#', '').replace('INV-', '')}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -379,6 +429,8 @@ const Sales = () => {
       title: "Success",
       description: "Email-formatted invoice generated and downloaded",
     });
+    
+    setSelectedSale(null);
   };
 
   if (loading || loadingProducts) {
@@ -644,6 +696,128 @@ const Sales = () => {
           </Card>
         )}
       </main>
+
+      {/* Invoice Editor Dialog */}
+      <Dialog open={selectedSale !== null} onOpenChange={() => setSelectedSale(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Invoice</DialogTitle>
+            <DialogDescription>
+              Customize your invoice details before downloading
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedSale && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left side - Edit form */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="invoiceNumber">Invoice Number</Label>
+                  <Input
+                    id="invoiceNumber"
+                    value={invoiceData.invoiceNumber}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, invoiceNumber: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="companyName">Company Name</Label>
+                  <Input
+                    id="companyName"
+                    value={invoiceData.companyName}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, companyName: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="companyAddress">Company Address</Label>
+                  <Textarea
+                    id="companyAddress"
+                    value={invoiceData.companyAddress}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, companyAddress: e.target.value }))}
+                    rows={2}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="companyEmail">Company Email</Label>
+                  <Input
+                    id="companyEmail"
+                    type="email"
+                    value={invoiceData.companyEmail}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, companyEmail: e.target.value }))}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="customerName">Customer Name</Label>
+                  <Input
+                    id="customerName"
+                    value={invoiceData.customerName}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, customerName: e.target.value }))}
+                    placeholder="Enter customer name (optional)"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="customerEmail">Customer Email</Label>
+                  <Input
+                    id="customerEmail"
+                    type="email"
+                    value={invoiceData.customerEmail}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, customerEmail: e.target.value }))}
+                    placeholder="Enter customer email (optional)"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="invoiceNotes">Invoice Notes</Label>
+                  <Textarea
+                    id="invoiceNotes"
+                    value={invoiceData.notes}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, notes: e.target.value }))}
+                    placeholder="Additional notes for the invoice"
+                    rows={3}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="thankYouMessage">Thank You Message</Label>
+                  <Input
+                    id="thankYouMessage"
+                    value={invoiceData.thankYouMessage}
+                    onChange={(e) => setInvoiceData(prev => ({ ...prev, thankYouMessage: e.target.value }))}
+                  />
+                </div>
+                
+                <div className="flex gap-2 pt-4">
+                  <Button onClick={downloadInvoice} className="flex-1">
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Invoice
+                  </Button>
+                  <Button variant="outline" onClick={() => setSelectedSale(null)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Right side - Preview */}
+              <div className="border rounded-lg p-4 bg-muted/30">
+                <div className="flex items-center mb-4">
+                  <Eye className="h-4 w-4 mr-2" />
+                  <span className="font-medium">Preview</span>
+                </div>
+                <div 
+                  className="bg-white rounded border shadow-sm max-h-96 overflow-y-auto text-xs"
+                  dangerouslySetInnerHTML={{ 
+                    __html: generateInvoiceHtml(selectedSale, invoiceData) 
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
