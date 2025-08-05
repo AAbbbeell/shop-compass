@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Plus, DollarSign, TrendingUp, Package } from "lucide-react";
+import { Loader2, ArrowLeft, Plus, DollarSign, TrendingUp, Package, FileText } from "lucide-react";
 import { format } from "date-fns";
 
 interface Product {
@@ -210,6 +210,38 @@ const Sales = () => {
         unit_price: product.price.toString()
       }));
     }
+  };
+
+  const handleIssueInvoice = (sale: Sale) => {
+    const invoiceContent = `
+INVOICE
+
+Date: ${format(new Date(sale.sale_date), "MMM dd, yyyy")}
+Invoice #: INV-${sale.id.slice(0, 8).toUpperCase()}
+
+Product: ${sale.products.name}
+SKU: ${sale.products.sku || 'N/A'}
+Quantity: ${sale.quantity_sold}
+Unit Price: $${sale.unit_price.toFixed(2)}
+Total Amount: $${sale.total_amount.toFixed(2)}
+
+Notes: ${sale.notes || 'None'}
+    `.trim();
+
+    const blob = new Blob([invoiceContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `invoice-${sale.id.slice(0, 8)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Success",
+      description: "Invoice generated and downloaded",
+    });
   };
 
   if (loading || loadingProducts) {
@@ -442,6 +474,7 @@ const Sales = () => {
                     <TableHead>Unit Price</TableHead>
                     <TableHead>Total</TableHead>
                     <TableHead>Notes</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -456,6 +489,16 @@ const Sales = () => {
                       <TableCell>${sale.unit_price.toFixed(2)}</TableCell>
                       <TableCell className="font-medium">${sale.total_amount.toFixed(2)}</TableCell>
                       <TableCell>{sale.notes || "-"}</TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleIssueInvoice(sale)}
+                        >
+                          <FileText className="h-4 w-4 mr-2" />
+                          Invoice
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
