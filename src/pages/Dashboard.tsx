@@ -204,7 +204,7 @@ const Dashboard = () => {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${stats.totalRevenue.toFixed(2)}</div>
+              <div className="text-2xl font-bold">₦{stats.totalRevenue.toFixed(2)}</div>
               <p className="text-xs text-muted-foreground">Total earnings</p>
             </CardContent>
           </Card>
@@ -255,7 +255,7 @@ const Dashboard = () => {
                           Qty: {sale.quantity_sold} • {new Date(sale.sale_date).toLocaleDateString()}
                         </p>
                       </div>
-                      <p className="font-semibold">${sale.total_amount.toFixed(2)}</p>
+                      <p className="font-semibold">₦{sale.total_amount.toFixed(2)}</p>
                     </div>
                   ))}
                 </div>
@@ -288,7 +288,7 @@ const Dashboard = () => {
                           </p>
                         </div>
                       </div>
-                      <p className="font-semibold">${product.total_revenue.toFixed(2)}</p>
+                      <p className="font-semibold">₦{product.total_revenue.toFixed(2)}</p>
                     </div>
                   ))}
                 </div>
