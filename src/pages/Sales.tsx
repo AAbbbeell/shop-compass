@@ -392,15 +392,15 @@ const Sales = () => {
                     <td><strong>${sale.products.name}</strong></td>
                     <td>${sale.products.sku || 'N/A'}</td>
                     <td>${sale.quantity_sold}</td>
-                    <td>$${sale.unit_price.toFixed(2)}</td>
-                    <td><strong>$${sale.total_amount.toFixed(2)}</strong></td>
+                    <td>₦${sale.unit_price.toFixed(2)}</td>
+                    <td><strong>₦${sale.total_amount.toFixed(2)}</strong></td>
                 </tr>
             </tbody>
         </table>
         
         <div class="total-section">
             <div class="total-amount">
-                Total Amount: $${sale.total_amount.toFixed(2)}
+                Total Amount: ₦${sale.total_amount.toFixed(2)}
             </div>
         </div>
         
@@ -564,8 +564,8 @@ const Sales = () => {
                         <td><strong>${item.productName || 'Product Name'}</strong></td>
                         <td>${item.sku || 'N/A'}</td>
                         <td>${item.quantity}</td>
-                        <td>$${item.unitPrice.toFixed(2)}</td>
-                        <td><strong>$${item.total.toFixed(2)}</strong></td>
+                         <td>₦${item.unitPrice.toFixed(2)}</td>
+                         <td><strong>₦${item.total.toFixed(2)}</strong></td>
                     </tr>
                 `).join('')}
             </tbody>
@@ -573,7 +573,7 @@ const Sales = () => {
         
         <div class="total-section">
             <div class="total-amount">
-                Total Amount: $${totalAmount.toFixed(2)}
+                Total Amount: ₦${totalAmount.toFixed(2)}
             </div>
         </div>
         
@@ -721,7 +721,7 @@ const Sales = () => {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${totalSales.toFixed(2)}</div>
+              <div className="text-2xl font-bold">₦{totalSales.toFixed(2)}</div>
             </CardContent>
           </Card>
 
@@ -752,7 +752,7 @@ const Sales = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                ${sales.length > 0 ? (totalSales / sales.length).toFixed(2) : "0.00"}
+                ₦{sales.length > 0 ? (totalSales / sales.length).toFixed(2) : "0.00"}
               </div>
             </CardContent>
           </Card>
@@ -783,7 +783,7 @@ const Sales = () => {
                     <SelectContent>
                       {products.map((product) => (
                         <SelectItem key={product.id} value={product.id}>
-                          {product.name} - ${product.price} (Stock: {product.quantity})
+                          {product.name} - ₦{product.price} (Stock: {product.quantity})
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -829,7 +829,7 @@ const Sales = () => {
                   <div className="p-4 bg-muted rounded-lg">
                     <p className="text-sm text-muted-foreground">Total Amount:</p>
                     <p className="text-lg font-semibold">
-                      ${(parseInt(formData.quantity_sold || "0") * parseFloat(formData.unit_price || "0")).toFixed(2)}
+                      ₦{(parseInt(formData.quantity_sold || "0") * parseFloat(formData.unit_price || "0")).toFixed(2)}
                     </p>
                   </div>
                 )}
@@ -877,11 +877,11 @@ const Sales = () => {
                           {format(new Date(sale.sale_date), "MMM dd, yyyy 'at' HH:mm")}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Qty: {sale.quantity_sold} × ${sale.unit_price}
+                          Qty: {sale.quantity_sold} × ₦{sale.unit_price}
                         </p>
                       </div>
                       <Badge variant="secondary">
-                        ${sale.total_amount.toFixed(2)}
+                        ₦{sale.total_amount.toFixed(2)}
                       </Badge>
                     </div>
                   ))}
@@ -922,8 +922,8 @@ const Sales = () => {
                       <TableCell className="font-medium">{sale.products.name}</TableCell>
                       <TableCell>{sale.products.sku || "-"}</TableCell>
                       <TableCell>{sale.quantity_sold}</TableCell>
-                      <TableCell>${sale.unit_price.toFixed(2)}</TableCell>
-                      <TableCell className="font-medium">${sale.total_amount.toFixed(2)}</TableCell>
+                      <TableCell>₦{sale.unit_price.toFixed(2)}</TableCell>
+                      <TableCell className="font-medium">₦{sale.total_amount.toFixed(2)}</TableCell>
                       <TableCell>{sale.notes || "-"}</TableCell>
                       <TableCell>
                         <Button
@@ -1094,7 +1094,7 @@ const Sales = () => {
                           <div>
                             <Label>Total</Label>
                             <Input
-                              value={`$${item.total.toFixed(2)}`}
+                              value={`₦${item.total.toFixed(2)}`}
                               disabled
                               className="bg-muted"
                             />
@@ -1107,7 +1107,7 @@ const Sales = () => {
                       <div className="flex justify-between items-center">
                         <span className="font-medium">Grand Total:</span>
                         <span className="text-lg font-bold">
-                          ${manualInvoiceItems.reduce((sum, item) => sum + item.total, 0).toFixed(2)}
+                          ₦{manualInvoiceItems.reduce((sum, item) => sum + item.total, 0).toFixed(2)}
                         </span>
                       </div>
                     </div>
