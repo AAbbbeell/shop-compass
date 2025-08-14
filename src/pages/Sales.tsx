@@ -1172,8 +1172,3 @@ const Sales = () => {
 };
 
 export default Sales;
-//day1
-//day2
-//day3
-//ady4
-////day5
