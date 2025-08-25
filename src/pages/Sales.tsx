@@ -1173,4 +1173,3 @@ const Sales = () => {
 
 export default Sales;
 
-12ed3r
