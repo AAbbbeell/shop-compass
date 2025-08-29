@@ -1172,4 +1172,4 @@ const Sales = () => {
 };
 
 export default Sales;
-1e
+1eg
