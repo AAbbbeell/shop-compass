@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Scan } from "lucide-react";
 import { Product } from "@/hooks/useProducts";
 import { validateSaleForm } from "@/utils/validation";
 import { useToast } from "@/hooks/use-toast";
+import { BarcodeScanner } from "./BarcodeScanner";
 
 interface SaleFormData {
   product_id: string;
@@ -36,6 +37,7 @@ export const SaleForm: React.FC<SaleFormProps> = ({ products, onSubmit, submitti
     unit_price: "",
     notes: ""
   });
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,6 +102,25 @@ export const SaleForm: React.FC<SaleFormProps> = ({ products, onSubmit, submitti
     }
   };
 
+  const handleBarcodeScan = (code: string) => {
+    // Find product by SKU matching the scanned barcode
+    const product = products.find(p => p.sku === code);
+    
+    if (product) {
+      handleProductSelect(product.id);
+      toast({
+        title: "Product Found",
+        description: `${product.name} selected`,
+      });
+    } else {
+      toast({
+        title: "Product Not Found",
+        description: `No product found with barcode: ${code}`,
+        variant: "destructive",
+      });
+    }
+  };
+
   const selectedProduct = products.find(p => p.id === formData.product_id);
 
   return (
@@ -111,7 +132,19 @@ export const SaleForm: React.FC<SaleFormProps> = ({ products, onSubmit, submitti
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="product">Product *</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="product">Product *</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setScannerOpen(true)}
+                disabled={submitting}
+              >
+                <Scan className="h-4 w-4 mr-2" />
+                Scan Barcode
+              </Button>
+            </div>
             <Select value={formData.product_id} onValueChange={handleProductSelect}>
               <SelectTrigger>
                 <SelectValue placeholder="Select a product" />
@@ -191,6 +224,12 @@ export const SaleForm: React.FC<SaleFormProps> = ({ products, onSubmit, submitti
           </Button>
         </form>
       </CardContent>
+
+      <BarcodeScanner
+        isOpen={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleBarcodeScan}
+      />
     </Card>
   );
 };
