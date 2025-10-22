@@ -16,6 +16,9 @@ export default function Auth() {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [signInEmail, setSignInEmail] = useState("");
+  const [signInPassword, setSignInPassword] = useState("");
+  const [signUpEmail, setSignUpEmail] = useState("");
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -37,8 +40,8 @@ export default function Auth() {
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+        email: signInEmail,
+        password: signInPassword,
       });
 
       if (error) throw error;
@@ -66,12 +69,12 @@ export default function Auth() {
       const redirectUrl = `${window.location.origin}/`;
       
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: signUpEmail,
         password,
         options: {
           emailRedirectTo: redirectUrl,
           data: {
-            username: username || email.split('@')[0]
+            username: username || signUpEmail.split('@')[0]
           }
         }
       });
@@ -121,10 +124,11 @@ export default function Auth() {
                     id="email"
                     type="email"
                     placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={signInEmail}
+                    onChange={(e) => setSignInEmail(e.target.value)}
                     required
                     disabled={loading}
+                    autoComplete="username"
                   />
                 </div>
                 <div className="space-y-2">
@@ -133,10 +137,11 @@ export default function Auth() {
                     id="password"
                     type="password"
                     placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={signInPassword}
+                    onChange={(e) => setSignInPassword(e.target.value)}
                     required
                     disabled={loading}
+                    autoComplete="current-password"
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
@@ -154,10 +159,11 @@ export default function Auth() {
                     id="signup-email"
                     type="email"
                     placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={signUpEmail}
+                    onChange={(e) => setSignUpEmail(e.target.value)}
                     required
                     disabled={loading}
+                    autoComplete="username"
                   />
                 </div>
                 <div className="space-y-2">
