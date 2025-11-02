@@ -460,3 +460,4 @@ export default function Inventory() {
     </div>
   );
 }
+1
