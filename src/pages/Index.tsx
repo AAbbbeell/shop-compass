@@ -32,7 +32,6 @@ const Index = () => {
       <header className="border-b">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-2">
-            <Store className="h-6 w-6" />
             <h1 className="text-xl font-bold">CANY</h1>
           </div>
           <div className="flex items-center space-x-4">
