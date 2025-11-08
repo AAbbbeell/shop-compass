@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, ArrowLeft, TrendingUp, Package, DollarSign, ShoppingCart, AlertTriangle } from "lucide-react";
+import { Loader2, ArrowLeft, TrendingUp, Package, ShoppingCart, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface DashboardStats {
@@ -311,10 +311,6 @@ const Dashboard = () => {
               <Button variant="outline" onClick={() => navigate("/inventory")}>
                 <Package className="h-4 w-4 mr-2" />
                 Manage Inventory
-              </Button>
-              <Button variant="outline" onClick={fetchDashboardData}>
-                <TrendingUp className="h-4 w-4 mr-2" />
-                Refresh Data
               </Button>
             </div>
           </CardContent>
