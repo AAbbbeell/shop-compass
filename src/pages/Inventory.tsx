@@ -58,6 +58,12 @@ export default function Inventory() {
   });
 
   useEffect(() => {
+    if (!authLoading && isSalesperson) {
+      navigate("/");
+    }
+  }, [authLoading, isSalesperson, navigate]);
+
+  useEffect(() => {
     if (user) {
       fetchProducts();
     }
