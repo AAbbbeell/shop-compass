@@ -29,7 +29,7 @@ interface TopProduct {
 }
 
 const Dashboard = () => {
-  const { user, loading: authLoading, isAuthenticated } = useAuth();
+  const { user, loading: authLoading, isAuthenticated, isSalesperson } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -45,8 +45,10 @@ const Dashboard = () => {
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       navigate("/auth");
+    } else if (!authLoading && isSalesperson) {
+      navigate("/");
     }
-  }, [authLoading, isAuthenticated, navigate]);
+  }, [authLoading, isAuthenticated, isSalesperson, navigate]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
