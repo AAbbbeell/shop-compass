@@ -2,25 +2,43 @@ import { useState, useEffect } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+export type UserRole = "admin" | "staff" | "salesperson";
+
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [role, setRole] = useState<UserRole>("staff");
+
+  const fetchRole = async (userId: string) => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("user_id", userId)
+      .single();
+    if (data?.role) {
+      setRole(data.role as UserRole);
+    }
+  };
 
   useEffect(() => {
-    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+        if (session?.user) {
+          setTimeout(() => fetchRole(session.user.id), 0);
+        }
         setLoading(false);
       }
     );
 
-    // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchRole(session.user.id);
+      }
       setLoading(false);
     });
 
@@ -36,11 +54,17 @@ export const useAuth = () => {
     }
   };
 
+  const isSalesperson = role === "salesperson";
+  const isAdmin = role === "admin";
+
   return {
     user,
     session,
     loading,
     signOut,
-    isAuthenticated: !!user
+    isAuthenticated: !!user,
+    role,
+    isSalesperson,
+    isAdmin,
   };
 };
