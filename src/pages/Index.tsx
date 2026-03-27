@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Loader2, LogOut, Package, ShoppingCart, BarChart3, ArrowRight} from "lucide-react";
 
 const Index = () => {
-  const { user, loading, signOut, isAuthenticated } = useAuth();
+  const { user, loading, signOut, isAuthenticated, isSalesperson } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,6 +57,10 @@ const Index = () => {
     },
   ];
 
+  const visibleCards = isSalesperson
+    ? navCards.filter((c) => c.path === "/sales")
+    : navCards;
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -89,8 +93,8 @@ const Index = () => {
         </div>
 
         {/* Navigation Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {navCards.map((card) => (
+        <div className={`grid grid-cols-1 ${isSalesperson ? '' : 'md:grid-cols-3'} gap-6`}>
+          {visibleCards.map((card) => (
             <Link key={card.path} to={card.path} className="group">
               <Card className="h-full transition-all duration-200 hover:shadow-lg hover:-translate-y-1 border-border/60">
                 <CardHeader className={`bg-gradient-to-br ${card.accent} rounded-t-lg`}>
