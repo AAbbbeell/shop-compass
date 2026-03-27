@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, LogOut, Package, ShoppingCart, BarChart3, ArrowRight, Scan } from "lucide-react";
+import { Loader2, LogOut, Package, ShoppingCart, BarChart3, ArrowRight} from "lucide-react";
 
 const Index = () => {
   const { user, loading, signOut, isAuthenticated } = useAuth();
@@ -63,7 +63,6 @@ const Index = () => {
       <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <Scan className="h-6 w-6 text-primary" />
             <h1 className="text-xl font-bold tracking-tight">CANY</h1>
           </div>
           <div className="flex items-center gap-4">
