@@ -60,6 +60,70 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
+## API setup for the mobile app
+
+This project now includes a small Express API that the mobile app can call to access products and sales securely through Supabase authentication.
+
+### 1) Create environment variables
+
+Copy the example file and fill in your Supabase credentials:
+
+```sh
+cp .env.example .env
+```
+
+Then update the values in `.env`:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `PORT` (optional, defaults to 3001)
+
+### 2) Start the API
+
+```sh
+npm run api
+```
+
+For auto-reload during development:
+
+```sh
+npm run dev:api
+```
+
+### 3) Use the API from the mobile app
+
+Include the Supabase JWT in the Authorization header:
+
+```http
+Authorization: Bearer <supabase-access-token>
+```
+
+Base URL:
+
+```text
+http://localhost:3001
+```
+
+Available endpoints:
+
+- `GET /health`
+- `GET /api/me`
+- `GET /api/products`
+- `POST /api/products`
+- `PUT /api/products/:id`
+- `PATCH /api/products/:id/quantity`
+- `DELETE /api/products/:id`
+- `GET /api/sales`
+- `POST /api/sales`
+
+Example request:
+
+```bash
+curl -X GET http://localhost:3001/api/products \
+  -H "Authorization: Bearer <JWT>"
+```
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/b85c675e-24d0-4f41-976d-8c7c41ef4c36) and click on Share -> Publish.
