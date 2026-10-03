@@ -100,6 +100,114 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, service: 'shop-compass-api', timestamp: new Date().toISOString() });
 });
 
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+
+    const { data, error } = await supabaseAuth.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error || !data?.session || !data.user) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const profile = await getUserProfile(data.user.id);
+
+    return res.json({
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+        role: profile?.role || 'staff',
+        username: profile?.username || null,
+      },
+      session: {
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        expires_in: data.session.expires_in,
+        expires_at: data.session.expires_at,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ error: 'Login failed', details: error.message });
+  }
+});
+
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { email, password, username, role = 'staff' } = req.body || {};
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+
+    const { data, error } = await supabaseAuth.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          username: username || email.split('@')[0],
+          role,
+        },
+      },
+    });
+
+    if (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    if (data.user && !data.session) {
+      return res.status(200).json({
+        message: 'User registered. Check your email to confirm sign up.',
+        user: {
+          id: data.user.id,
+          email: data.user.email,
+        },
+      });
+    }
+
+    const profile = await getUserProfile(data.user.id);
+
+    return res.status(201).json({
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+        role: profile?.role || role,
+        username: profile?.username || username || email.split('@')[0],
+      },
+      session: data.session
+        ? {
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
+            expires_in: data.session.expires_in,
+            expires_at: data.session.expires_at,
+          }
+        : null,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: 'Registration failed', details: error.message });
+  }
+});
+
 app.get('/api/me', requireUser, async (req, res) => {
   try {
     const profile = await getUserProfile(req.user.id);
